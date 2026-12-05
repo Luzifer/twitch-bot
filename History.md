@@ -1,3 +1,38 @@
+# 3.44.4 / 2026-12-05
+
+* Bugfixes
+  * chore: remove duplicate request timeout
+  * chore: replace sentry SDK with custom logrus hook
+  * fix(eventsub): avoid reporting broken pipe on socket close as error
+  * fix(overlays): stop pinging after websocket closes
+  * fix(sec): prevent leaking credentials into logs / sentry
+  * refactor: simplify reconnects after socket error
+  * chore(deps): update alpine docker tag to v3.24.4 (#506)
+  * chore(deps): update debian docker tag to v13.8 (#526)
+  * chore(deps): update dependency eslint-plugin-vue to v10.13.0 (#532)
+  * chore(deps): update dependency eslint to v10.16.0 (#530)
+  * chore(deps): update dependency globals to v17.15.0 (#535)
+  * chore(deps): update dependency @types/node to v26.6.11 (#527)
+  * chore(deps): update dependency vue-eslint-parser to v10.5.1 (#534)
+  * chore(deps): update go toolchain directive to v1.27.4 [security] (#508)
+  * chore(deps): update mariadb docker tag to v12.3.4 (#531)
+  * chore(deps): update module github.com/go-jose/go-jose/v4 to v4.1.6 [security] (#489)
+  * chore(deps): update postgres docker tag to v18.7 (#518)
+  * chore(deps): update typescript-eslint monorepo to v8.74.0 (#525)
+  * chore(sec): update transitive node dependencies
+  * fix(deps): update dependency bootstrap to v5.3.9 (#513)
+  * fix(deps): update dependency vue-router to v5.6.0 (#533)
+  * fix(deps): update dependency vue to v3.5.46 (#523)
+  * fix(deps): update module github.com/go-git/go-git/v5 to v5.19.4 (#536)
+  * fix(deps): update module github.com/go-sql-driver/mysql to v1.11.0 (#529)
+  * fix(deps): update module github.com/itchyny/gojq to v0.12.20 (#498)
+  * fix(deps): update module github.com/luzifer/go_helpers/fieldcollection to v0.5.5 (#499)
+  * fix(deps): update module github.com/luzifer/korvike/functions to v1.3.1 (#514)
+  * fix(deps): update module github.com/luzifer/rconfig/v2 to v2.6.3 (#500)
+  * fix(deps): update module golang.org/x/crypto to v0.59.0 [security] (#507)
+  * fix(deps): update module golang.org/x/net to v0.63.0 (#521)
+  * fix(deps): update module golang.org/x/oauth2 to v0.38.0 (#505)
+
 # 3.44.3 / 2026-10-25
 
 * Bugfixes
