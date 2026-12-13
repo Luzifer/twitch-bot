@@ -2,6 +2,7 @@ package spotify
 
 import (
 	"net/http"
+	"net/url"
 	"strconv"
 	"testing"
 
@@ -9,14 +10,51 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestMustNewSpotClient(t *testing.T) {
-	var client *spotClient
+func TestAddTrackToQueue(t *testing.T) {
+	var (
+		gotMethod string
+		gotPath   string
+		gotURI    string
+	)
 
-	require.NotPanics(t, func() {
-		client = mustNewSpotClient("test-channel")
-	})
+	client := newTestSpotClient(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotMethod = r.Method
+		gotPath = r.URL.Path
+		gotURI = r.URL.Query().Get("uri")
 
-	require.NotNil(t, client, "must return a client")
+		w.WriteHeader(http.StatusNoContent)
+	}))
+
+	require.NoError(t, client.AddTrackToQueue("spotify:track:1A1XuDIYZxSKrQ6mzkWwAT"))
+
+	assert.Equal(t, http.MethodPost, gotMethod)
+	assert.Equal(t, "/v1/me/player/queue", gotPath)
+	assert.Equal(t, "spotify:track:1A1XuDIYZxSKrQ6mzkWwAT", gotURI)
+}
+
+func TestAddTrackToQueueAcceptsUndocumentedOK(t *testing.T) {
+	client := newTestSpotClient(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte("EbTfsHTbre7FJw-24Z1HoBaffQd"))
+	}))
+
+	require.NoError(t, client.AddTrackToQueue("spotify:track:1A1XuDIYZxSKrQ6mzkWwAT"))
+}
+
+func TestAddTrackToQueueErrors(t *testing.T) {
+	for status, expected := range map[int]string{
+		http.StatusNotFound:            "unexpected HTTP status 404",
+		http.StatusInternalServerError: "unexpected HTTP status 500",
+	} {
+		t.Run(strconv.Itoa(status), func(t *testing.T) {
+			client := newTestSpotClient(t, statusHandler(status))
+
+			err := client.AddTrackToQueue("spotify:track:1A1XuDIYZxSKrQ6mzkWwAT")
+			require.Error(t, err)
+			assert.Contains(t, err.Error(), expected)
+			assert.Contains(t, err.Error(), "adding track to queue")
+		})
+	}
 }
 
 func TestGetCurrentArtistTitleForChannel(t *testing.T) {
@@ -68,6 +106,16 @@ func TestGetCurrentTrackForChannelStatusErrors(t *testing.T) {
 	}
 }
 
+func TestMustNewSpotClient(t *testing.T) {
+	var client *spotClient
+
+	require.NotPanics(t, func() {
+		client = mustNewSpotClient("test-channel")
+	})
+
+	require.NotNil(t, client, "must return a client")
+}
+
 func TestRequestUsesValidTokenAndOverrideBase(t *testing.T) {
 	var (
 		gotAuth  string
@@ -87,4 +135,41 @@ func TestRequestUsesValidTokenAndOverrideBase(t *testing.T) {
 
 	assert.Equal(t, "Bearer test-access-token", gotAuth)
 	assert.Equal(t, []string{"/v1/me/player/currently-playing"}, gotPaths, "valid token must not trigger a token refresh")
+}
+
+func TestSearchForTrack(t *testing.T) {
+	var (
+		gotParams url.Values
+		gotPath   string
+	)
+
+	searchHandler := fixtureHandler(t, "v1_search.json")
+	client := newTestSpotClient(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotParams = r.URL.Query()
+		gotPath = r.URL.Path
+
+		searchHandler.ServeHTTP(w, r)
+	}))
+
+	resp, err := client.SearchForTrack("Lumiere Testard")
+	require.NoError(t, err)
+
+	assert.Equal(t, "/v1/search", gotPath)
+	assert.Equal(t, "Lumiere Testard", gotParams.Get("q"))
+	assert.Equal(t, "track", gotParams.Get("type"))
+	assert.Empty(t, gotParams.Get("limit"), "must rely on the Spotify default limit")
+
+	assert.Equal(t, 27, resp.Tracks.Total)
+	assert.Len(t, resp.Tracks.Items, 20)
+	assert.Equal(t, "spotify:track:1A1XuDIYZxSKrQ6mzkWwAT", resp.Tracks.Items[0].URI)
+	assert.Equal(t, "Lorien Testard, Alice Duport-Percier - Lumière", resp.Tracks.Items[0].ArtistTitle())
+}
+
+func TestSearchForTrackError(t *testing.T) {
+	client := newTestSpotClient(t, statusHandler(http.StatusInternalServerError))
+
+	_, err := client.SearchForTrack("Lumiere Testard")
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "requesting search")
+	assert.Contains(t, err.Error(), "unexpected HTTP status 500")
 }

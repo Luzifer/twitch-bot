@@ -27,11 +27,30 @@ const (
 var instanceSalt = uuid.Must(uuid.NewV4()).String()
 
 func handleStartAuth(w http.ResponseWriter, r *http.Request) {
-	channel := strings.TrimLeft(mux.Vars(r)["channel"], "#")
-	pkceVerifier := hex.EncodeToString(pbkdf2.Key([]byte(channel), []byte(instanceSalt), pkcePBKDFIter, pkcePBKDFLen, sha512.New))
+	var (
+		channel      = strings.TrimLeft(mux.Vars(r)["channel"], "#")
+		scopeSet     = mux.Vars(r)["scope"]
+		pkceVerifier = hex.EncodeToString(pbkdf2.Key([]byte(channel), []byte(instanceSalt), pkcePBKDFIter, pkcePBKDFLen, sha512.New))
 
-	redirURL := baseURL.ResolveReference(&url.URL{Path: r.URL.Path})
-	conf, err := mustNewSpotClient(channel).OAuthConfig(strings.Split(redirURL.String(), "?")[0])
+		client   = mustNewSpotClient(channel)
+		redirURL = baseURL.ResolveReference(&url.URL{Path: r.URL.Path})
+	)
+
+	var scopes []string
+	switch scopeSet {
+	case "read-only":
+		scopes = []string{scopeReadCurrentlyPlaying}
+
+	case "with-songrequest":
+		scopes = []string{scopeModifyPlaybackState, scopeReadCurrentlyPlaying}
+
+	default:
+		// This shouldn't happen but whatever
+		http.Error(w, "you provided an invalid scope parameter", http.StatusBadRequest)
+		return
+	}
+
+	conf, err := client.OAuthConfig(strings.Split(redirURL.String(), "?")[0], scopes)
 	if err != nil {
 		logrus.WithError(err).Error("getting Spotify oauth config")
 		http.Error(w, "unable to get Spotify config for this channel", http.StatusInternalServerError)

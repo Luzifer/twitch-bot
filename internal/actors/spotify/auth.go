@@ -13,7 +13,29 @@ import (
 	"github.com/Luzifer/twitch-bot/v3/internal/locker"
 )
 
-const expiryGrace = 10 * time.Second
+const (
+	expiryGrace = 10 * time.Second
+
+	scopeReadCurrentlyPlaying = "user-read-currently-playing"
+	scopeModifyPlaybackState  = "user-modify-playback-state"
+)
+
+func (s spotClient) OAuthConfig(redirectURL string, scopes []string) (conf *oauth2.Config, err error) {
+	clientID, err := getModuleConfig(actorName, s.channel).String("clientId")
+	if err != nil {
+		return nil, fmt.Errorf("getting clientId for channel: %w", err)
+	}
+
+	return &oauth2.Config{
+		ClientID: clientID,
+		Endpoint: oauth2.Endpoint{ //#nosec:G101 // That's no credential but an OAuth config
+			AuthURL:  fmt.Sprintf("%s/authorize", s.authBase),
+			TokenURL: fmt.Sprintf("%s/api/token", s.authBase),
+		},
+		RedirectURL: redirectURL,
+		Scopes:      scopes,
+	}, nil
+}
 
 func (s spotClient) getAuthorizedClient(redirectURL string) (client *http.Client, err error) {
 	// In templating functions are called multiple times at once which
@@ -26,7 +48,7 @@ func (s spotClient) getAuthorizedClient(redirectURL string) (client *http.Client
 	locker.LockByKey(strings.Join([]string{"spotify", "api-access", s.channel}, ":"))
 	defer locker.UnlockByKey(strings.Join([]string{"spotify", "api-access", s.channel}, ":"))
 
-	conf, err := s.OAuthConfig(redirectURL)
+	conf, err := s.OAuthConfig(redirectURL, nil)
 	if err != nil {
 		return nil, fmt.Errorf("getting oauth config: %w", err)
 	}
@@ -85,21 +107,4 @@ func (s spotClient) getAuthorizedClient(redirectURL string) (client *http.Client
 	}
 
 	return oauthClient, nil
-}
-
-func (s spotClient) OAuthConfig(redirectURL string) (conf *oauth2.Config, err error) {
-	clientID, err := getModuleConfig(actorName, s.channel).String("clientId")
-	if err != nil {
-		return nil, fmt.Errorf("getting clientId for channel: %w", err)
-	}
-
-	return &oauth2.Config{
-		ClientID: clientID,
-		Endpoint: oauth2.Endpoint{ //#nosec:G101 // That's no credential but an OAuth config
-			AuthURL:  fmt.Sprintf("%s/authorize", s.authBase),
-			TokenURL: fmt.Sprintf("%s/api/token", s.authBase),
-		},
-		RedirectURL: redirectURL,
-		Scopes:      []string{"user-read-currently-playing"},
-	}, nil
 }

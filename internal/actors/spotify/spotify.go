@@ -18,6 +18,7 @@ const (
 var (
 	baseURL         *url.URL
 	db              database.Connector
+	formatMessage   plugins.MsgFormatter
 	getModuleConfig plugins.ModuleConfigGetterFunc
 )
 
@@ -28,7 +29,36 @@ func Register(args plugins.RegistrationArguments) (err error) {
 	}
 
 	db = args.GetDatabaseConnector()
+	formatMessage = args.FormatMessage
 	getModuleConfig = args.GetModuleConfigForChannel
+
+	args.RegisterActor(songrequestActorName, func() plugins.Actor { return &songrequestActor{} })
+	args.RegisterActorDocumentation(plugins.ActionDocumentation{
+		Description: "Add a song to the Spotify playback queue",
+		Name:        "Spotify Songrequest",
+		Type:        songrequestActorName,
+
+		Fields: []plugins.ActionDocumentationField{
+			{
+				Default:         "",
+				Description:     "Query to search for in the Spotify Track database",
+				Key:             "query",
+				Name:            "Query",
+				Optional:        false,
+				SupportTemplate: true,
+				Type:            plugins.ActionDocumentationFieldTypeString,
+			},
+			{
+				Default:         "false",
+				Description:     "Allow songs marked as explicit to be added to the queue",
+				Key:             "allowExplicit",
+				Name:            "Allow Explicit",
+				Optional:        true,
+				SupportTemplate: false,
+				Type:            plugins.ActionDocumentationFieldTypeBool,
+			},
+		},
+	})
 
 	args.RegisterTemplateFunction(
 		"spotifyCurrentPlaying",
@@ -67,18 +97,22 @@ func Register(args plugins.RegistrationArguments) (err error) {
 	)
 
 	if err = args.RegisterAPIRoute(plugins.HTTPRouteRegistrationArgs{
-		Description:       "Starts authorization of an Spotify Account for a {channel}",
+		Description:       "Starts authorization of a Spotify Account for a {channel}",
 		HandlerFunc:       handleStartAuth,
 		Method:            http.MethodGet,
 		Module:            actorName,
 		Name:              "Authorize Spotify Account",
-		Path:              "/{channel}",
+		Path:              "/{channel}/{scope:(?:read-only|with-songrequest)}",
 		RequiresWriteAuth: false,
 		ResponseType:      plugins.HTTPRouteResponseTypeTextPlain,
 		RouteParams: []plugins.HTTPRouteParamDocumentation{
 			{
 				Description: "Channel to authorize the Account for",
 				Name:        "channel",
+			},
+			{
+				Description: `Authorization mode: "read-only" for reading the playback state, "with-songrequest" to additionally allow adding songs to the playback queue`,
+				Name:        "scope",
 			},
 		},
 	}); err != nil {

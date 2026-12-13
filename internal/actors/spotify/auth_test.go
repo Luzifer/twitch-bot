@@ -3,7 +3,6 @@ package spotify
 import (
 	"net/http"
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -67,15 +66,4 @@ func TestGetAuthorizedClientRefreshesToken(t *testing.T) {
 	require.NoError(t, db.ReadEncryptedCoreMeta("spotify-auth:"+testChannel, &stored))
 	assert.Equal(t, "new-access-token", stored.AccessToken)
 	assert.Equal(t, "rotated-refresh-token", stored.RefreshToken, "rotated refresh token must be stored back")
-}
-
-func storeExpiredToken(t *testing.T) {
-	t.Helper()
-
-	storeToken(t, &oauth2.Token{
-		AccessToken:  "old-access-token",
-		Expiry:       time.Now().Add(-time.Hour),
-		RefreshToken: "old-refresh-token",
-		TokenType:    "Bearer",
-	})
 }

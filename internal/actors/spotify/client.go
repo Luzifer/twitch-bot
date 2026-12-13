@@ -82,6 +82,30 @@ func withAPIBaseOverride(apiBase string) spotClientOpt {
 	}
 }
 
+func (s spotClient) AddTrackToQueue(track string) (err error) {
+	params := make(url.Values)
+	params.Set("uri", track)
+
+	if err = s.request(spotClientReqOpts{
+		Method:  http.MethodPost,
+		APIPath: "/v1/me/player/queue",
+		Params:  params,
+		StatusValidation: func(status int, body []byte) error {
+			// Documentation states it shall return 204 but in reality it returns 200
+			// with some non-json payload, therefore we accept both
+			if status == http.StatusOK || status == http.StatusNoContent {
+				return nil
+			}
+
+			return fmt.Errorf("unexpected HTTP status %d (%q)", status, body)
+		},
+	}); err != nil {
+		return fmt.Errorf("adding track to queue: %w", err)
+	}
+
+	return nil
+}
+
 func (s spotClient) GetCurrentArtistTitleForChannel() (artistTitle string, err error) {
 	track, err := s.getCurrentTrackForChannel()
 	if err != nil {
@@ -92,15 +116,7 @@ func (s spotClient) GetCurrentArtistTitleForChannel() (artistTitle string, err e
 		return "", fmt.Errorf("getting track info: %w", err)
 	}
 
-	var artistNames []string
-	for _, artist := range track.Item.Artists {
-		artistNames = append(artistNames, artist.Name)
-	}
-
-	return strings.Join([]string{
-		strings.Join(artistNames, ", "),
-		track.Item.Name,
-	}, " - "), nil
+	return track.Item.ArtistTitle(), nil
 }
 
 func (s spotClient) GetCurrentLinkForChannel() (link string, err error) {
@@ -114,6 +130,30 @@ func (s spotClient) GetCurrentLinkForChannel() (link string, err error) {
 	}
 
 	return track.Item.ExternalUrls.Spotify, nil
+}
+
+func (s spotClient) SearchForTrack(query string) (resp searchTrackResponse, err error) {
+	params := make(url.Values)
+	params.Set("q", query)
+	params.Set("type", "track")
+
+	if err = s.request(spotClientReqOpts{
+		Method:  http.MethodGet,
+		APIPath: "/v1/search",
+		Params:  params,
+		Output:  &resp,
+		StatusValidation: func(status int, body []byte) error {
+			if status == http.StatusOK {
+				return nil
+			}
+
+			return fmt.Errorf("unexpected HTTP status %d (%q)", status, body)
+		},
+	}); err != nil {
+		return resp, fmt.Errorf("requesting search: %w", err)
+	}
+
+	return resp, nil
 }
 
 func (s spotClient) getCurrentTrackForChannel() (track currentPlayingTrackResponse, err error) {
