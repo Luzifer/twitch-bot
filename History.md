@@ -1,3 +1,20 @@
+# 3.45.0 / 2026-12-13
+
+* New Features
+  * feat: add songrequests to Spotify actor
+
+* Bugfixes
+  * chore(deps): update alpine docker tag to v3.25.0 (#539)
+  * chore(deps): update dependency @types/node to v26.6.12 (#546)
+  * chore(deps): update golang docker tag to v1.27.5 (#547)
+  * chore(deps): update go toolchain directive to v1.27.5 [security] (#544)
+  * chore(deps): update postgres docker tag to v19 (#542)
+  * chore(deps): update typescript-eslint monorepo to v8.75.0 (#541)
+  * fix(deps): update dependency vue-router to v5.7.0 (#548)
+  * fix(deps): update dependency vue to v3.5.47 (#538)
+  * fix(deps): update module golang.org/x/crypto to v0.60.0 (#540)
+  * fix(deps): update module golang.org/x/net to v0.65.0 [security] (#545)
+
 # 3.44.4 / 2026-12-05
 
 * Bugfixes
