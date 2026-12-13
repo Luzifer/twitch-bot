@@ -53,7 +53,7 @@ func eventTypeName(name string) string {
 			char = unicode.ToUpper(char)
 			upper = false
 		}
-		out.WriteRune(char)
+		_, _ = out.WriteRune(char)
 	}
 	return out.String()
 }

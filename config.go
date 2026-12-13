@@ -26,8 +26,8 @@ import (
 
 const (
 	expectedMinConfigVersion = 2
-	rawLogDirPerm            = 0o755
-	rawLogFilePerm           = 0o644
+	rawLogDirPerm            = 0o750
+	rawLogFilePerm           = 0o600
 
 	argon2idFieldConfig = 3
 	argon2idFieldSalt   = 4
