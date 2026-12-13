@@ -32,7 +32,9 @@ func Register(args plugins.RegistrationArguments) (err error) {
 
 	args.RegisterTemplateFunction(
 		"spotifyCurrentPlaying",
-		plugins.GenericTemplateFunctionGetter(getCurrentArtistTitleForChannel),
+		plugins.GenericTemplateFunctionGetter(func(c string) (string, error) {
+			return mustNewSpotClient(c).GetCurrentArtistTitleForChannel()
+		}),
 		plugins.TemplateFuncDocumentation{
 			Name:        "spotifyCurrentPlaying",
 			Description: "Retrieves the current playing track for the given channel (returns an empty string when nothing is playing)",
@@ -48,7 +50,9 @@ func Register(args plugins.RegistrationArguments) (err error) {
 
 	args.RegisterTemplateFunction(
 		"spotifyLink",
-		plugins.GenericTemplateFunctionGetter(getCurrentLinkForChannel),
+		plugins.GenericTemplateFunctionGetter(func(c string) (string, error) {
+			return mustNewSpotClient(c).GetCurrentLinkForChannel()
+		}),
 		plugins.TemplateFuncDocumentation{
 			Name:        "spotifyLink",
 			Description: "Retrieves the link for the playing track for the given channel (returns an empty string when nothing is playing)",

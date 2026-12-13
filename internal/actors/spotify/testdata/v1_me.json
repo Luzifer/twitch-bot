@@ -1,0 +1,27 @@
+{
+  "account_id": "Xm4Kp9QzrT",
+  "display_name": "Testuser",
+  "external_urls": {
+    "spotify": "https://open.spotify.com/user/q7m2x9kp"
+  },
+  "followers": {
+    "href": null,
+    "total": 3
+  },
+  "href": "https://api.spotify.com/v1/users/q7m2x9kp",
+  "id": "q7m2x9kp",
+  "images": [
+    {
+      "height": 300,
+      "url": "https://i.scdn.co/image/e8cd6e5d46fb7925313158db853d8d52cb12704d",
+      "width": 300
+    },
+    {
+      "height": 64,
+      "url": "https://i.scdn.co/image/f76c5964e335bd63b18876019555d036b3799a36",
+      "width": 64
+    }
+  ],
+  "type": "user",
+  "uri": "spotify:user:q7m2x9kp"
+}

@@ -27,11 +27,11 @@ const (
 var instanceSalt = uuid.Must(uuid.NewV4()).String()
 
 func handleStartAuth(w http.ResponseWriter, r *http.Request) {
-	channel := mux.Vars(r)["channel"]
+	channel := strings.TrimLeft(mux.Vars(r)["channel"], "#")
 	pkceVerifier := hex.EncodeToString(pbkdf2.Key([]byte(channel), []byte(instanceSalt), pkcePBKDFIter, pkcePBKDFLen, sha512.New))
 
 	redirURL := baseURL.ResolveReference(&url.URL{Path: r.URL.Path})
-	conf, err := oauthConfig(channel, strings.Split(redirURL.String(), "?")[0])
+	conf, err := mustNewSpotClient(channel).OAuthConfig(strings.Split(redirURL.String(), "?")[0])
 	if err != nil {
 		logrus.WithError(err).Error("getting Spotify oauth config")
 		http.Error(w, "unable to get Spotify config for this channel", http.StatusInternalServerError)

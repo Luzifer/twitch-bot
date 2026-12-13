@@ -15,7 +15,7 @@ import (
 
 const expiryGrace = 10 * time.Second
 
-func getAuthorizedClient(channel, redirectURL string) (client *http.Client, err error) {
+func (s spotClient) getAuthorizedClient(redirectURL string) (client *http.Client, err error) {
 	// In templating functions are called multiple times at once which
 	// with Spotify replacing the refresh-token on each renew would kill
 	// the stored token when multiple spotify functions are called at
@@ -23,16 +23,16 @@ func getAuthorizedClient(channel, redirectURL string) (client *http.Client, err 
 	// has successfully made one request to the users profile and therefore
 	// renewed the token. The next request then will use the token the
 	// previous request renewed.
-	locker.LockByKey(strings.Join([]string{"spotify", "api-access", channel}, ":"))
-	defer locker.UnlockByKey(strings.Join([]string{"spotify", "api-access", channel}, ":"))
+	locker.LockByKey(strings.Join([]string{"spotify", "api-access", s.channel}, ":"))
+	defer locker.UnlockByKey(strings.Join([]string{"spotify", "api-access", s.channel}, ":"))
 
-	conf, err := oauthConfig(channel, redirectURL)
+	conf, err := s.OAuthConfig(redirectURL)
 	if err != nil {
 		return nil, fmt.Errorf("getting oauth config: %w", err)
 	}
 
 	var token *oauth2.Token
-	if err = db.ReadEncryptedCoreMeta(strings.Join([]string{"spotify-auth", channel}, ":"), &token); err != nil {
+	if err = db.ReadEncryptedCoreMeta(strings.Join([]string{"spotify-auth", s.channel}, ":"), &token); err != nil {
 		return nil, fmt.Errorf("loading oauth token: %w", err)
 	}
 
@@ -45,13 +45,16 @@ func getAuthorizedClient(channel, redirectURL string) (client *http.Client, err 
 		return oauth2.NewClient(context.Background(), ts), nil
 	}
 
-	logrus.WithField("channel", channel).Debug("refreshing spotify token")
+	logrus.WithField("channel", s.channel).Debug("refreshing spotify token")
 
-	ctx, cancel := context.WithTimeout(context.Background(), spotifyRequestTimeout)
+	reqCtx, cancel := context.WithTimeout(context.Background(), spotifyRequestTimeout)
 	defer cancel()
 
+	u := s.base.Clone()
+	u.Path = "/v1/me"
+
 	// We do a request to /me once to refresh the token if needed
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, "https://api.spotify.com/v1/me", nil)
+	req, err := http.NewRequestWithContext(reqCtx, http.MethodGet, u.String(), nil)
 	if err != nil {
 		return nil, fmt.Errorf("creating currently-playing request: %w", err)
 	}
@@ -69,7 +72,7 @@ func getAuthorizedClient(channel, redirectURL string) (client *http.Client, err 
 	}()
 
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("requesting user profile: %w", err)
+		return nil, fmt.Errorf("requesting user profile: HTTP%d", resp.StatusCode)
 	}
 
 	updToken, err := ts.Token()
@@ -77,15 +80,15 @@ func getAuthorizedClient(channel, redirectURL string) (client *http.Client, err 
 		return nil, fmt.Errorf("getting updated token: %w", err)
 	}
 
-	if err := db.StoreEncryptedCoreMeta(strings.Join([]string{"spotify-auth", channel}, ":"), updToken); err != nil {
+	if err := db.StoreEncryptedCoreMeta(strings.Join([]string{"spotify-auth", s.channel}, ":"), updToken); err != nil {
 		logrus.WithError(err).Error("storing back Spotify auth token")
 	}
 
 	return oauthClient, nil
 }
 
-func oauthConfig(channel, redirectURL string) (conf *oauth2.Config, err error) {
-	clientID, err := getModuleConfig(actorName, channel).String("clientId")
+func (s spotClient) OAuthConfig(redirectURL string) (conf *oauth2.Config, err error) {
+	clientID, err := getModuleConfig(actorName, s.channel).String("clientId")
 	if err != nil {
 		return nil, fmt.Errorf("getting clientId for channel: %w", err)
 	}
@@ -93,8 +96,8 @@ func oauthConfig(channel, redirectURL string) (conf *oauth2.Config, err error) {
 	return &oauth2.Config{
 		ClientID: clientID,
 		Endpoint: oauth2.Endpoint{ //#nosec:G101 // That's no credential but an OAuth config
-			AuthURL:  "https://accounts.spotify.com/authorize",
-			TokenURL: "https://accounts.spotify.com/api/token",
+			AuthURL:  fmt.Sprintf("%s/authorize", s.authBase),
+			TokenURL: fmt.Sprintf("%s/api/token", s.authBase),
 		},
 		RedirectURL: redirectURL,
 		Scopes:      []string{"user-read-currently-playing"},
