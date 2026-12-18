@@ -16,8 +16,8 @@ github.com/Luzifer/go_helpers/sentrus v0.1.1 h1:Gv0Y8zo72mimEU9kI1X64FeKj+fmcvvC
 github.com/Luzifer/go_helpers/sentrus v0.1.1/go.mod h1:Cx+aqVbTdZ1VsxqiF6+B1VH0GylQCgNupddZKqELvGA=
 github.com/Luzifer/go_helpers/str v0.5.3 h1:bctsgvOuQ0fMj94DtwlnxosloFN4N2LDNNGbBZpKd1k=
 github.com/Luzifer/go_helpers/str v0.5.3/go.mod h1:R/3lMMlI2G2vC7xBMkFVIzI9FO/Nrrmv3LjxBSZ04rI=
-github.com/Luzifer/korvike/functions v1.3.1 h1:1xWKFPR0XR28n4kRU2LcHEA5uxKz26Gr9YRNd+QykNM=
-github.com/Luzifer/korvike/functions v1.3.1/go.mod h1:f1Lsd1T9o0WG52ROiOGAaF6eerDfr9NoWPEiUfsFMr8=
+github.com/Luzifer/korvike/functions v1.4.0 h1:YQ1oiGJ+1lGbH0evdhcvtV3dKLujOdH48AsiaQ4+0Mw=
+github.com/Luzifer/korvike/functions v1.4.0/go.mod h1:z3wiMIrBeSAYfnvOqmo0Lfk4f762F00AvNHB16sjF+8=
 github.com/Luzifer/rconfig/v2 v2.6.3 h1:a3/uiCENbF1EllPzLa9Fav4KeKvwJjWeSHjGwHtwYWk=
 github.com/Luzifer/rconfig/v2 v2.6.3/go.mod h1:56nLhDKm1ubJ2N24mF7USmhW+jCP2sqGrnEBbM8G+BQ=
 github.com/Masterminds/goutils v1.1.1 h1:5nUrii3FMTL5diU80unEVvNevw1nH4+ZV4DSLVJLSYI=
@@ -207,8 +207,8 @@ github.com/wzshiming/openapi v0.0.0-20200703171632-c7220b3c9cfb h1:G0Rrif8QdbAz7
 github.com/wzshiming/openapi v0.0.0-20200703171632-c7220b3c9cfb/go.mod h1:398xiAftMV/w8frjipnUzjr/WQ+E2fnGRv9yXobxyyk=
 github.com/xanzy/ssh-agent v0.3.3 h1:+/15pJfg/RsTxqYcX6fHqOXZwwMP+2VyYWJeWM2qQFM=
 github.com/xanzy/ssh-agent v0.3.3/go.mod h1:6dzNDKs0J9rVPHPhaGCukekBHKqfl+L3KghI1Bc68Uw=
-github.com/yuin/goldmark/v2 v2.1.16 h1:MXvCVo+Cb2SVJ5cwJUzXetDjI7HECRJCkcqylEQtcJo=
-github.com/yuin/goldmark/v2 v2.1.16/go.mod h1:G6M4/qOFtfn01/o14BU1UR2Lo5N3S9Qo7xCuz/sHjGQ=
+github.com/yuin/goldmark/v2 v2.2.0 h1:GnxLj7S5G4wkiDtLg4E34ZlpyKjW2y91niWxNI777z0=
+github.com/yuin/goldmark/v2 v2.2.0/go.mod h1:G6M4/qOFtfn01/o14BU1UR2Lo5N3S9Qo7xCuz/sHjGQ=
 go.yaml.in/yaml/v3 v3.0.6 h1:zcDfvjXEqTQmpjniUBLc91xYJMB2c4QOFxEF/LCEckM=
 go.yaml.in/yaml/v3 v3.0.6/go.mod h1:HVTZu1O7/Vkt2N+BFy8Zza+lnLsABggaTM2ZpNIGuKg=
 golang.org/x/crypto v0.0.0-20220622213112-05595931fe9d/go.mod h1:IxCIyHEi3zRg3s0A5j5BB6A9Jmi73HwBIUl50j+osU4=
