@@ -14,7 +14,7 @@ require (
 	github.com/Luzifer/korvike/functions v1.4.0
 	github.com/Luzifer/rconfig/v2 v2.6.4
 	github.com/glebarez/sqlite v1.11.0
-	github.com/go-git/go-git/v5 v5.19.4
+	github.com/go-git/go-git/v5 v5.19.5
 	github.com/go-sql-driver/mysql v1.11.0
 	github.com/gofrs/uuid v4.4.0+incompatible
 	github.com/gofrs/uuid/v3 v3.1.2
