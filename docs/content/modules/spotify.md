@@ -9,7 +9,7 @@ title: Spotify Integration
 
 You will need
 
-- a Spotify account
+- a Spotify Premium account for the owner of the Spotify app on the Personal tier
 - an instance of the bot with access to the configuration
 
 For this documentation we assume your bots web-interface is available at `https://example.com/` and everywhere you see that below, you need to replace it with your own instance URL.
@@ -26,7 +26,7 @@ Start with going to the [Spotify for Developers Dashboard](https://developer.spo
 - Optional: If you need to authorize multiple channels (i.e. for multiple users of the bot instance) you can edit the "Redirect URIs" on the "Settings" page and add more. Each channel needs both URIs.
 
 > [!INFO]
-> If you are managing a bot instance for multiple persons having their own Spotify accounts you need to invite them to the Spotify app as long as it is in development-mode. You can do that in the Spotify Developer Dashboard under "User Management" (up to 25 users). As an alternative every person can create an own Spotify app and you can enter their `clientId` into the config for their respective channel.
+> Each channel owner should create their own Spotify app and use its `clientId` for their channel. On the [Personal tier](https://developer.spotify.com/personal/documentation/web-api/concepts/access-tiers), Spotify requires the app owner to keep Premium. If the owner of a shared app loses Premium, Spotify API requests fail for every channel using that app. With a separate app per channel, only the channel whose app owner loses Premium is affected. A shared app can still be used by its owner and up to five other Spotify users added under "User Management" in the Spotify Developer Dashboard.
 
 Now head into the configuration file and configure the Spotify module:
 
@@ -36,12 +36,12 @@ Now head into the configuration file and configure the Spotify module:
 # section.
 module_config:
   spotify:
-    # Use one client-id for all channels (invite users)
-    default:
-      clientId: 'put the client ID you noted down here'
-    # Use one client-id per channel (have each user create an app)
+    # Recommended: use the client ID from each channel owner's app
     anotherttvuser:
       clientId: 'put the client ID they sent you here'
+    # Optional: share an app with channels that have no client ID of their own
+    # default:
+    #   clientId: 'put the shared app client ID here'
 ```
 
 ## Authorizing the account
@@ -66,12 +66,14 @@ Now you can for example add a new rule for the channel:
     - type: respond
       attributes:
         message: '{{ spotifyCurrentPlaying .channel }}'
-  match_message: '!spotify'
+  match_message: '^!spotify$'
 ```
 
 ## Song requests
 
 With the `with-songrequest` authorization you can use the `spotifyrequest` actor to add a song requested in chat to the playback queue. It searches the Spotify track database, queues the first match and reports the result through variables the following actions of the same rule can use.
+
+The [Spotify queue API](https://developer.spotify.com/personal/documentation/web-api/reference/add-to-queue) requires Spotify Premium for the account that authorizes playback for the channel.
 
 ```yaml
 - uuid: 3ac6f6d2-26f2-4938-be7b-98baf73a77b5
@@ -89,7 +91,7 @@ With the `with-songrequest` authorization you can use the `spotifyrequest` actor
           {{ else }}
           {{ mention .username }} no matching track was found
           {{ end }}
-  match_message: '!sr (.+)'
+  match_message: '^!sr (.+)$'
 ```
 
 - `query` (required, supports templating) – the search term, in the example the first capture group of the command
