@@ -1,6 +1,6 @@
 FROM golang:1.27.5-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS builder
 
-COPY --from=ghcr.io/luzifer-docker/pnpm:v11.29.1@sha256:084cdf8a1ca327f8db4a44b4cc69d9382c3d4b42539291699914fcb94657feab . /
+COPY --from=ghcr.io/luzifer-docker/pnpm:v11.29.2@sha256:a1d1b1b2ffa585eb877deb69c5299d93dbc3586afb63e4186e3498d900ce0b81 . /
 
 COPY . /go/src/twitch-bot
 WORKDIR /go/src/twitch-bot
